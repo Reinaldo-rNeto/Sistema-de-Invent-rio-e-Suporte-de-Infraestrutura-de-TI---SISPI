@@ -1,0 +1,46 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="list-header">
+    <h1>Visão Geral do Parque de TI</h1>
+</div>
+
+<div class="cards-grid">
+    <div class="card">
+        <h3>Total de Equipamentos</h3>
+        <div class="value">{{ total_equipamentos }}</div>
+    </div>
+    <div class="card">
+        <h3>Intervenções Realizadas</h3>
+        <div class="value">{{ total_manutencoes }}</div>
+    </div>
+    <div class="card">
+        <h3>Setores Cadastrados</h3>
+        <div class="value">{{ total_setores }}</div>
+    </div>
+</div>
+
+<h2>Últimas Manutenções</h2>
+<table style="margin-top: 15px;">
+    <thead>
+        <tr>
+            <th>Data</th>
+            <th>Equipamento (Patrimônio)</th>
+            <th>Serviço Realizado</th>
+            <th>Técnico</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for m in ultimas_manutencoes %}
+        <tr>
+            <td>{{ m['data_intervencao'] }}</td>
+            <td>{{ m['patrimonio'] }}</td>
+            <td>{{ m['descricao'] }}</td>
+            <td>{{ m['tecnico'] }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4">Nenhuma manutenção recente registrada.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

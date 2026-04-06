@@ -1,0 +1,31 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="list-header">
+    <h1>Histórico de Manutenções (Tickets)</h1>
+    <a href="{{ url_for('manutencoes_novo') }}" class="btn btn-primary">+ Registrar Nova Intervenção</a>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Data e Hora</th>
+            <th>Equipamento</th>
+            <th>Descrição do Problema / Solução</th>
+            <th>Técnico Responsável</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for m in manutencoes %}
+        <tr>
+            <td style="white-space: nowrap;">{{ m['data_intervencao'] }}</td>
+            <td><strong>{{ m['patrimonio'] }}</strong></td>
+            <td>{{ m['descricao'] }}</td>
+            <td>{{ m['tecnico'] }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4">Nenhuma intervenção registrada até o momento.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

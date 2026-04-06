@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventário TI - Helpdesk</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="sidebar">
+        <h2>Inventário TI</h2>
+        <ul>
+            <li><a href="{{ url_for('dashboard') }}">Dashboard Central</a></li>
+            <li><a href="{{ url_for('equipamentos_list') }}">Equipamentos (Ativos)</a></li>
+            <li><a href="{{ url_for('manutencoes_list') }}">Histórico Manutenções</a></li>
+            <li><a href="{{ url_for('setores_list') }}">Setores</a></li>
+            <li><a href="{{ url_for('tipos_list') }}">Tipos de Hardware</a></li>
+            <li><a href="{{ url_for('usuarios_list') }}">Usuários e Acesso</a></li>
+            <li style="margin-top: 50px;"><a href="{{ url_for('logout') }}" style="color: #ff8389;">Sair / Logout</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

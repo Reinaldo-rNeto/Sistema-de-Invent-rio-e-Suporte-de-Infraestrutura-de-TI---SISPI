@@ -1,0 +1,16 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<h1>Cadastrar Setor</h1>
+
+<div class="form-container" style="margin-top: 20px;">
+    <form action="{{ url_for('setores_novo') }}" method="POST">
+        <div class="form-group">
+            <label>Nome do Setor (Ex: RH, Financeiro, Diretoria)</label>
+            <input type="text" name="nome" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Salvar Setor</button>
+        <a href="{{ url_for('setores_list') }}" class="btn" style="background:#ddd; color:#333;">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

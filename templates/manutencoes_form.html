@@ -1,0 +1,34 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<h1>Registrar Intervenção Técnica</h1>
+
+<div class="form-container" style="margin-top: 20px;">
+    <form action="{{ url_for('manutencoes_novo') }}" method="POST">
+        <div class="form-group">
+            <label>Selecione o Equipamento</label>
+            <select name="id_equipamento" required>
+                <option value="">Buscar pelo patrimônio...</option>
+                {% for e in equipamentos %}
+                <option value="{{ e['id'] }}">{{ e['patrimonio'] }} - {{ e['responsavel'] or 'Sem usuário' }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Descrição do Problema e Solução Aplicada</label>
+            <textarea name="descricao" rows="5" placeholder="Ex: Substituição do disco rígido e formatação do sistema." required></textarea>
+        </div>
+        <div class="form-group">
+            <label>Atualizar status do equipamento para:</label>
+            <select name="novo_status">
+                <option value="">(Manter o status atual)</option>
+                <option value="Ativo">Ativo (Consertado e operante)</option>
+                <option value="Manutenção">Em Manutenção (Ficará inoperante)</option>
+                <option value="Inativo">Inativo / Sucata</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Gravar Intervenção</button>
+        <a href="{{ url_for('manutencoes_list') }}" class="btn" style="background:#ddd; color:#333;">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

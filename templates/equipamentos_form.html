@@ -1,0 +1,51 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<h1>{{ 'Editar Equipamento' if equipamento else 'Novo Equipamento' }}</h1>
+
+<div class="form-container" style="margin-top: 20px;">
+    <form action="{{ url_for('equipamentos_editar', id=equipamento['id']) if equipamento else url_for('equipamentos_novo') }}" method="POST">
+        <div class="form-group">
+            <label>Nº de Patrimônio / Tag</label>
+            <input type="text" name="patrimonio" value="{{ equipamento['patrimonio'] if equipamento else '' }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Tipo de Hardware</label>
+            <select name="id_tipo" required>
+                <option value="">Selecione o tipo...</option>
+                {% for t in tipos %}
+                <option value="{{ t['id'] }}" {% if equipamento and equipamento['id_tipo'] == t['id'] %}selected{% endif %}>{{ t['nome'] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label>Setor / Departamento</label>
+            <select name="id_setor" required>
+                <option value="">Selecione o setor...</option>
+                {% for s in setores %}
+                <option value="{{ s['id'] }}" {% if equipamento and equipamento['id_setor'] == s['id'] %}selected{% endif %}>{{ s['nome'] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Responsável</label>
+            <input type="text" name="responsavel" value="{{ equipamento['responsavel'] if equipamento else '' }}">
+        </div>
+
+        <div class="form-group">
+            <label>Status Atual</label>
+            <select name="status" required>
+                <option value="Ativo" {% if equipamento and equipamento['status'] == 'Ativo' %}selected{% endif %}>Ativo</option>
+                <option value="Manutenção" {% if equipamento and equipamento['status'] == 'Manutenção' %}selected{% endif %}>Manutenção</option>
+                <option value="Inativo" {% if equipamento and equipamento['status'] == 'Inativo' %}selected{% endif %}>Inativo / Sucata</option>
+            </select>
+        </div>
+        
+        <button type="submit" class="btn btn-primary">Salvar Equipamento</button>
+        <a href="{{ url_for('equipamentos_list') }}" class="btn" style="background:#ddd; color:#333;">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

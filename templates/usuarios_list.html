@@ -1,0 +1,34 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="list-header">
+    <h1>Gestão de Acessos (Equipe Técnica)</h1>
+    <a href="{{ url_for('usuarios_novo') }}" class="btn btn-primary">+ Novo Usuário</a>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Nome</th>
+            <th>E-mail</th>
+            <th>Nível de Acesso</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in usuarios %}
+        <tr>
+            <td>{{ u['nome'] }}</td>
+            <td>{{ u['email'] }}</td>
+            <td><span class="status status-Ativo">{{ u['perfil'] }}</span></td>
+            <td>
+                <a href="{{ url_for('usuarios_editar', id=u['id']) }}" class="btn btn-primary btn-form">Editar</a>
+                <form action="{{ url_for('usuarios_delete', id=u['id']) }}" method="POST" style="display:inline;" onsubmit="return confirm('Remover acesso?');">
+                    <button type="submit" class="btn btn-danger btn-form">Deletar</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
