@@ -28,7 +28,7 @@ O sistema sustenta totalmente o gerenciamento dos fluxos vitais do suporte com *
 
 ---
 
-## ⚙️ Como Instalar e Rodar o TCC
+## ⚙️ Como Instalar e Rodar 
 
 Se você estiver inicializando este projeto num computador pela primeira vez, basta verificar se tens o `Python` previamente instalado na máquina e executar os singelos passos no console do VS Code:
 
