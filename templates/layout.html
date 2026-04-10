@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventário TI - Helpdesk Premium</title>
+    <!-- Google Fonts Inter já importado no CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="theme-{{ session.get('usuario_perfil', 'usuario') }}">
+    <!-- Menu Mobile -->
+    <div class="header-mobile">
+        <button class="menu-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')"><i class="fas fa-bars"></i></button>
+        <h2><i class="fas fa-server"></i> Inventário TI</h2>
+        <div style="display: flex; align-items: center; justify-content: flex-end; width: 100%;">
+            <!-- Bell Mobile -->
+            <div style="position: relative; margin-right: 15px; margin-top:2px; cursor:pointer;" onclick="document.getElementById('notifModalM').style.display='flex'">
+                <i class="fas fa-bell" style="font-size:1.3rem; color:var(--sidebar-color);"></i>
+                <span id="bellAlertIndicatorM" style="position:absolute; top:-5px; right:-8px; background:red; color:white; border-radius:50%; width:16px; height:16px; font-size:0.7rem; align-items:center; justify-content:center; font-weight:bold; display:{% if total_notifs > 0 %}flex{% else %}none{% endif %};">{{ total_notifs }}</span>
+            </div>
+            <div class="avatar-mobile" style="background: var(--primary-color); color: white; border-radius: 50%; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                <a href="{{ url_for('meu_perfil') }}" style="color:white; text-decoration:none;">{{ session.get('usuario_nome', 'U')[0] | upper if session.get('usuario_nome') else 'U' }}</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <h2><i class="fas fa-microchip"></i> Inventário TI</h2>
+        
+        <!-- Cartão de Perfil do Usuário Logado -->
+        <div class="user-profile">
+            <a href="{{ url_for('meu_perfil') }}" style="text-decoration: none;">
+                <div class="avatar" style="background: transparent; font-size: 2rem; cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+                    {% if session.get('usuario_genero') == 'F' %}👩‍💻{% else %}👨‍💻{% endif %}
+                </div>
+            </a>
+            <div class="user-info" style="flex-grow: 1;">
+                <span class="user-name">{{ session.get('usuario_nome', 'Desconhecido') }}</span>
+                <span class="user-role badge-{{ session.get('usuario_perfil', 'usuario') }}">
+                    <i class="fas fa-user-shield"></i> {{ session.get('usuario_perfil', 'Visitante') | upper }}
+                </span>
+            </div>
+            
+            <!-- Bell Sidebar -->
+            <div style="position: relative; margin-left: 10px; cursor:pointer;" title="Notificações" onclick="document.getElementById('notifModalM').style.display='flex'">
+                <i class="fas fa-bell" style="font-size:1.4rem; color: #ccc; transition: 0.2s;"></i>
+                <span id="bellAlertIndicator" style="position:absolute; top:-5px; right:-5px; background:red; color:white; border-radius:50%; width:16px; height:16px; font-size:0.7rem; align-items:center; justify-content:center; font-weight:bold; box-shadow:0 0 5px rgba(255,0,0,0.5); display:{% if total_notifs > 0 %}flex{% else %}none{% endif %};">{{ total_notifs }}</span>
+            </div>
+        </div>
+
+        <ul>
+            <li><a href="{{ url_for('dashboard') }}"><i class="fas fa-chart-pie" style="width: 25px;"></i> Dashboard Central</a></li>
+            <li><a href="{{ url_for('equipamentos_list') }}"><i class="fas fa-laptop" style="width: 25px;"></i> Equipamentos (Ativos)</a></li>
+            <li><a href="{{ url_for('manutencoes_list') }}"><i class="fas fa-ticket-alt" style="width: 25px;"></i> Histórico de Tickets</a></li>
+            
+            {% if session.get('usuario_perfil') in ['admin', 'técnico'] %}
+            <li><a href="{{ url_for('setores_list') }}"><i class="fas fa-building" style="width: 25px;"></i> Setores</a></li>
+            <li><a href="{{ url_for('tipos_list') }}"><i class="fas fa-tags" style="width: 25px;"></i> Tipos de Hardware</a></li>
+            {% endif %}
+            
+            <li><a href="{{ url_for('relatorio_geral') }}" target="_blank" style="color: #6edaff;"><i class="fas fa-print" style="width: 25px;"></i> Extrair Relatório (PDF)</a></li>
+            
+            <li style="margin-top: 15px; margin-bottom: 25px;">
+                <a href="{{ url_for('solicitar_promocao') }}" style="background: linear-gradient(135deg, #8a3ffc 0%, #1d6dfc 100%); color: white; border-radius: 8px; font-weight: bold; box-shadow: 0 4px 15px rgba(138, 63, 252, 0.4);">
+                    <i class="fas fa-rocket" style="width: 25px;"></i> Elevar Permissões (RH)
+                </a>
+            </li>
+            
+            {% if session.get('usuario_perfil') == 'admin' %}
+            <li><a href="{{ url_for('usuarios_list') }}"><i class="fas fa-users-cog" style="width: 25px;"></i> Usuários e Acesso</a></li>
+            <li><a href="{{ url_for('auditoria_list') }}"><i class="fas fa-eye" style="width: 25px;"></i> Auditoria </a></li>
+            {% endif %}
+            
+            <li style="margin-top: 50px;"><a href="{{ url_for('logout') }}" style="color: #ff8389;"><i class="fas fa-sign-out-alt" style="width: 25px;"></i> Sair / Logout</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+        
+        <!-- Modal de Notificações -->
+        <div id="notifModalM" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:999; align-items:center; justify-content:center; padding:20px; backdrop-filter: blur(3px);">
+            <div style="background:var(--card-bg); width:450px; max-width:100%; border-radius:16px; padding:20px; box-shadow:0 15px 35px rgba(0,0,0,0.2); position:relative; margin: 5% auto; color: var(--text-color);">
+                <button onclick="document.getElementById('notifModalM').style.display='none'" style="position:absolute; top:15px; right:15px; background:none; border:none; font-size:1.2rem; cursor:pointer; color: var(--text-muted);">✖</button>
+                <h3 style="margin-bottom:15px; color: var(--text-color);"><i class="fas fa-bell"></i> Suas Notificações {% if total_notifs > 0 %}({{total_notifs}}){% endif %}</h3>
+                
+                <div id="notifs_content_wrapper" style="max-height: 400px; overflow-y: auto; margin-bottom:15px; padding-right:10px;">
+                    {% include 'notificacoes_fragment.html' %}
+                </div>
+                
+                {% if total_notifs > 0 %}
+                <form action="{{ url_for('ler_notificacoes') }}" method="POST" style="text-align:center;">
+                    <button type="submit" class="btn btn-primary" style="width:100%;"><i class="fas fa-check-double"></i> Marcar novas como lidas</button>
+                </form>
+                {% endif %}
+                
+                <form action="{{ url_for('notificacoes_limpar') }}" method="POST" style="text-align:center; margin-top: 10px;">
+                    <button type="submit" class="btn" style="width:100%; background: #e0e0e0; color: #555; font-size: 0.85rem;" onclick="return confirm('Apagar todo o histórico lido?');"><i class="fas fa-trash"></i> Esvaziar Caixa de Notificações</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Real-Time Notification Polling Script -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            if ("Notification" in window && Notification.permission !== "denied") {
+                Notification.requestPermission();
+            }
+            
+            let currentNotifs = {{ total_notifs|default(0) }};
+            // 5 second heartbeat
+            setInterval(function() {
+                fetch("{{ url_for('api_notificacoes_count') }}")
+                .then(r => r.json())
+                .then(data => {
+                    if(data.count > currentNotifs) {
+                        currentNotifs = data.count;
+                        let b1 = document.getElementById('bellAlertIndicator');
+                        if(b1) { b1.style.display = 'flex'; b1.innerText = currentNotifs; }
+                        let b2 = document.getElementById('bellAlertIndicatorM');
+                        if(b2) { b2.style.display = 'flex'; b2.innerText = currentNotifs; }
+                        
+                        // Busca o HTML atualizado injetando no modal
+                        fetch("{{ url_for('api_notificacoes_html') }}")
+                        .then(r => r.text())
+                        .then(htmlFrag => {
+                            let wrapper = document.getElementById('notifs_content_wrapper');
+                            if(wrapper) {
+                                wrapper.innerHTML = htmlFrag;
+                            }
+                        });
+                        
+                        // Push do Browser Original
+                        if ("Notification" in window && Notification.permission === "granted") {
+                            new Notification("Sistema de Inventário", {
+                                body: "Você acaba de receber um novo aviso no sino!",
+                                icon: "https://cdn-icons-png.flaticon.com/512/1827/1827370.png"
+                            });
+                        }
+                    }
+                }).catch(e => console.log('Poll failure'));
+            }, 5000); // Poll a cada 5 segundos
+        });
+    </script>
+</body>
+</html>

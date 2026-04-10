@@ -1,0 +1,35 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="list-header">
+    <h1>Tipos de Equipamento</h1>
+    <a href="{{ url_for('tipos_novo') }}" class="btn btn-primary">+ Novo Tipo</a>
+</div>
+
+<div style="max-width: 800px;">
+    <table>
+        <thead>
+            <tr>
+                <th>Nome (Categoria)</th>
+                <th>Descrição Técnica</th>
+                <th style="width:100px;">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in tipos %}
+            <tr>
+                <td><strong>{{ t['nome'] }}</strong></td>
+                <td>{{ t['descricao'] }}</td>
+                <td>
+                    <form action="{{ url_for('tipos_delete', id=t['id']) }}" method="POST" style="display:inline;" onsubmit="return confirm('Apagar este tipo fará com que equipamentos fiquem sem tipo definido. Confirmar?');">
+                        <button type="submit" class="btn btn-danger btn-form">Deletar</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3">Nenhum tipo cadastrado.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

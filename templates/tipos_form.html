@@ -1,0 +1,20 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<h1>Cadastrar Tipo de Equipamento</h1>
+
+<div class="form-container" style="margin-top: 20px;">
+    <form action="{{ url_for('tipos_novo') }}" method="POST">
+        <div class="form-group">
+            <label>Nome (Categoria. Ex: Notebook, Switch, Impressora Laser)</label>
+            <input type="text" name="nome" required>
+        </div>
+        <div class="form-group">
+            <label>Descrição</label>
+            <textarea name="descricao" rows="4"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Salvar Tipo</button>
+        <a href="{{ url_for('tipos_list') }}" class="btn" style="background:#ddd; color:#333;">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

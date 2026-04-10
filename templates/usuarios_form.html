@@ -1,0 +1,49 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<h1>{{ 'Editar Usuário' if usuario else 'Novo Usuário (Técnico)' }}</h1>
+
+<div class="form-container" style="margin-top: 20px;">
+    <form action="{{ url_for('usuarios_editar', id=usuario['id']) if usuario else url_for('usuarios_novo') }}" method="POST">
+        <div class="form-group">
+            <label>Nome Completo</label>
+            <input type="text" name="nome" value="{{ usuario['nome'] if usuario else '' }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label>E-mail (Login)</label>
+            <input type="email" name="email" value="{{ usuario['email'] if usuario else '' }}" required>
+        </div>
+
+        <div class="form-group">
+            <label>Senha</label>
+            <input type="password" name="senha" {% if not usuario %}required{% endif %}>
+            {% if usuario %}
+            <small style="color:#666;">Deixe em branco para não alterar a senha.</small>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label>Nível de Acesso (Perfil)</label>
+            <select name="perfil" required>
+                <option value="usuario" {% if usuario and usuario['perfil'] == 'usuario' %}selected{% endif %}>Usuário Comum</option>
+                {% if session.get('usuario_perfil') == 'admin' %}
+                <option value="técnico" {% if usuario and usuario['perfil'] == 'técnico' %}selected{% endif %}>Técnico</option>
+                <option value="admin" {% if usuario and usuario['perfil'] == 'admin' %}selected{% endif %}>Administrador</option>
+                {% endif %}
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label>Identificação de Gênero (Avatar)</label>
+            <select name="genero" required>
+                <option value="M" {% if usuario and usuario['genero'] == 'M' %}selected{% endif %}>👨 Masculino</option>
+                <option value="F" {% if usuario and usuario['genero'] == 'F' %}selected{% endif %}>👩 Feminino</option>
+            </select>
+        </div>
+        
+        <button type="submit" class="btn btn-primary">Salvar Acesso</button>
+        <a href="{{ url_for('usuarios_list') }}" class="btn" style="background:#ddd; color:#333;">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

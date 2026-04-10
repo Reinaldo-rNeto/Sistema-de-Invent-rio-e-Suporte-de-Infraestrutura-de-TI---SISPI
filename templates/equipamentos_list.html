@@ -1,0 +1,51 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="list-header">
+    <h1><i class="fas fa-server"></i> Controle de Equipamentos</h1>
+    
+    {% if session.get('usuario_perfil') in ['admin', 'técnico'] %}
+    <a href="{{ url_for('equipamentos_novo') }}" class="btn btn-primary">+ Novo Equipamento</a>
+    {% else %}
+    <a href="{{ url_for('manutencoes_novo') }}" class="btn btn-primary">+ Solicitar Cadastro / Conserto</a>
+    {% endif %}
+</div>
+
+<div class="table-container">
+<table>
+    <thead>
+        <tr>
+            <th>Patrimônio</th>
+            <th>Tipo</th>
+            <th>Setor</th>
+            <th>Status</th>
+            <th>Responsável</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for e in equipamentos %}
+        <tr>
+            <td><strong>{{ e['patrimonio'] }}</strong></td>
+            <td>{{ e['tipo_nome'] or '-' }}</td>
+            <td>{{ e['setor_nome'] or '-' }}</td>
+            <td><span class="status status-{{ e['status']|replace(' ', '') }}">{{ e['status'] }}</span></td>
+            <td>{{ e['responsavel'] }}</td>
+            <td>
+                {% if session.get('usuario_perfil') in ['admin', 'técnico'] %}
+                <a href="{{ url_for('equipamentos_editar', id=e['id']) }}" class="btn btn-primary btn-form">Editar</a>
+                <form action="{{ url_for('equipamentos_delete', id=e['id']) }}" method="POST" style="display:inline;" onsubmit="return confirm('Baixar este equipamento definitivamente?');">
+                    <button type="submit" class="btn btn-danger btn-form">Deletar</button>
+                </form>
+                {% else %}
+                <span style="color:#999; font-size:0.8rem;">Apenas Visualização</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6">Nenhum equipamento cadastrado.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

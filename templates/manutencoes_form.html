@@ -1,0 +1,79 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<h1>👩‍💻 Abertura de Ticket (Solicitação de Manutenção)</h1>
+
+<div class="form-container" style="margin-top: 20px;">
+    <form action="{{ url_for('manutencoes_novo') }}" method="POST">
+        <!-- Box para Nova Maquina -->
+        <div class="form-group" style="padding: 15px; background: #e5f6ff; border: 1px solid #08bdba; border-radius: 8px; margin-bottom: 20px;">
+            <label style="cursor: pointer; display: flex; align-items: center; gap: 12px; margin: 0; color: #00539a; font-weight: bold; font-size: 0.95rem;">
+                <input type="checkbox" id="is_nova" onchange="toggleNovaMaquina()" style="width: 20px; height: 20px; cursor: pointer;">
+                ✨ Marque esta opção caso deseje solicitar o cadastro de uma MÁQUINA NOVA
+            </label>
+            <p style="margin-left: 32px; font-size: 0.8rem; color: #555; margin-top: 5px; margin-bottom: 0;">Se marcado, o sistema ignorará a busca por equipamentos antigos abaixo.</p>
+        </div>
+
+        <div class="form-group" id="div_equip">
+            <label>Selecione o Equipamento Antigo</label>
+            <select name="id_equipamento" id="select_equip" required>
+                <option value="">Buscar pelo patrimônio...</option>
+                {% for e in equipamentos %}
+                <option value="{{ e['id'] }}">{{ e['patrimonio'] }} - {{ e['responsavel'] or 'Sem usuário' }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label>Qual a Situação / Recomendação?</label>
+            <select name="status_sugerido" id="select_status" required>
+                <option value="Em Manutenção">Este Equipamento Quebrou (Reparo)</option>
+                <option value="Inativo">Este Equipamento Deu Perda Total (Baixa / Inativo)</option>
+                <option value="Ativo">Apenas Configuração Lógica (Manter Ativo)</option>
+                <option value="Ativo" id="opt_nova" style="display:none; font-weight:bold; color:var(--primary-color);">Quero cadastrar as peças de uma MÁQUINA NOVA (Ativo)</option>
+            </select>
+        </div>
+        
+        <script>
+        function toggleNovaMaquina() {
+            var cb = document.getElementById('is_nova');
+            var divEquip = document.getElementById('div_equip');
+            var selectEquip = document.getElementById('select_equip');
+            
+            var selStatus = document.getElementById('select_status');
+            var optNova = document.getElementById('opt_nova');
+            
+            if(cb.checked) {
+                // Esconde seletor de maquinas antigas
+                divEquip.style.opacity = '0.3';
+                divEquip.style.pointerEvents = 'none';
+                selectEquip.required = false;
+                selectEquip.value = "";
+                
+                // Força status de maquina nova
+                optNova.style.display = 'block';
+                selStatus.value = "Ativo";
+                selStatus.style.pointerEvents = 'none';
+                selStatus.style.opacity = '0.7';
+            } else {
+                // Volta ao normal (manutenção)
+                divEquip.style.opacity = '1';
+                divEquip.style.pointerEvents = 'auto';
+                selectEquip.required = true;
+                
+                optNova.style.display = 'none';
+                selStatus.value = "Em Manutenção";
+                selStatus.style.pointerEvents = 'auto';
+                selStatus.style.opacity = '1';
+            }
+        }
+        </script>
+        <div class="form-group">
+            <label>Motivo da Solicitação / Descrição do Problema</label>
+            <textarea name="descricao" rows="5" placeholder="Ex: O Desktop da recepção não está ligando, tela piscando vermelho..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary"> Enviar Solicitação para a TI</button>
+        <a href="{{ url_for('manutencoes_list') }}" class="btn" style="background:#ddd; color:#333;">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

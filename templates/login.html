@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Inventário TI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #090e17 0%, #17243b 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Ambient Orbs */
+        .glass-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.5;
+            z-index: 1;
+        }
+        .orb-1 { width: 400px; height: 400px; background: #0f62fe; top: -100px; left: -100px; }
+        .orb-2 { width: 350px; height: 350px; background: #8a3ffc; bottom: -50px; right: -50px; }
+
+        .login-wrapper {
+            background: rgba(25, 33, 49, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 50px 40px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+            z-index: 2;
+            animation: floatUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        @keyframes floatUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .login-header h2 {
+            color: #ffffff;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 0 0 10px 0;
+            letter-spacing: -0.5px;
+        }
+
+        .login-header p {
+            color: #94a3b8;
+            font-size: 0.95rem;
+            margin: 0;
+        }
+
+        .form-group-login {
+            margin-bottom: 22px;
+            text-align: left;
+        }
+
+        .form-group-login label {
+            display: block;
+            color: #cbd5e1;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-glass {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: white;
+            padding: 14px 16px;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .input-glass:focus {
+            border-color: #0f62fe;
+            box-shadow: 0 0 0 4px rgba(15, 98, 254, 0.15);
+            background: rgba(15, 23, 42, 0.9);
+        }
+
+        .btn-super {
+            width: 100%;
+            background: linear-gradient(135deg, #0f62fe 0%, #0043ce 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(15, 98, 254, 0.4);
+            margin-top: 10px;
+        }
+
+        .btn-super:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(15, 98, 254, 0.5);
+            background: linear-gradient(135deg, #1d6dfc 0%, #064edb 100%);
+        }
+
+        .alert-glass {
+            background: rgba(218, 30, 40, 0.15);
+            border: 1px solid rgba(218, 30, 40, 0.4);
+            color: #ff8389;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% {transform: translateX(0);} 
+            25% {transform: translateX(-5px);} 
+            75% {transform: translateX(5px);}
+        }
+        
+        .brand-icon {
+            font-size: 2.5rem;
+            color: #0f62fe;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 0 10px rgba(15,98,254,0.5));
+        }
+    </style>
+</head>
+<body>
+    <div class="glass-orb orb-1"></div>
+    <div class="glass-orb orb-2"></div>
+
+    <div class="login-wrapper">
+        <div class="login-header">
+            <div class="brand-icon">⚡</div>
+            <h2>Inventário corporativo</h2>
+            <p>Acesse o Centro de Controle e Helpdesk</p>
+        </div>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert-glass">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('login') }}" method="POST">
+            <div class="form-group-login">
+                <label>E-mail Corporativo</label>
+                <input type="email" name="email" class="input-glass" value="admin@admin.com" required placeholder="Seu email...">
+            </div>
+            <div class="form-group-login">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <label>Senha de Acesso</label>
+                    <a href="{{ url_for('esqueci_senha') }}" style="color: #6edaff; font-size: 0.8rem; text-decoration: none;">Esqueceu a senha?</a>
+                </div>
+                <input type="password" name="senha" class="input-glass" value="" required placeholder="••••••••">
+            </div>
+            <button type="submit" class="btn-super">Autenticar Sistema</button>
+        </form>
+    </div>
+</body>
+</html>

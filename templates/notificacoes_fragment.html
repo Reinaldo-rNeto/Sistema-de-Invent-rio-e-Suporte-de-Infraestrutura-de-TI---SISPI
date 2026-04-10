@@ -1,0 +1,24 @@
+<!-- Nao lidas -->
+{% for n in notifs_novas %}
+<a href="{{ n['link'] }}" style="display:block; text-decoration:none; color:inherit; padding:12px; margin-bottom:8px; border-radius:8px; font-size:0.9rem; background:rgba(15, 98, 254, 0.08); border-left:4px solid var(--primary-color); transition: background 0.2s, transform 0.2s;" onmouseover="this.style.background='rgba(15, 98, 254, 0.15)'; this.style.transform='translateX(2px)';" onmouseout="this.style.background='rgba(15, 98, 254, 0.08)'; this.style.transform='none';">
+    <strong style="color:var(--primary-color);">NOVA</strong><br>
+    {{ n['mensagem'] }}<br>
+    <small style="color:var(--text-muted);">⌚ {{ n['data_criacao'] }}</small>
+</a>
+{% else %}
+{% if notifs_historico|length == 0 %}
+<p style="color:var(--text-muted); text-align:center;">Nenhuma notificação na sua caixa.</p>
+{% endif %}
+{% endfor %}
+
+<!-- Historico Lidas -->
+{% if notifs_historico|length > 0 %}
+<hr style="border: 0; height: 1px; background: var(--border-color); margin: 15px 0;">
+<h4 style="font-size:0.8rem; text-transform:uppercase; color:var(--text-muted); margin-bottom:10px;">Histórico Antigo</h4>
+{% for h in notifs_historico %}
+<a href="{{ h['link'] }}" style="display:block; text-decoration:none; color:inherit; padding:10px; margin-bottom:8px; border-radius:6px; font-size:0.85rem; background:var(--bg-color); border:1px solid var(--border-color); opacity: 0.7; transition: opacity 0.2s, background 0.2s;" onmouseover="this.style.opacity='1'; this.style.background='var(--card-bg)';" onmouseout="this.style.opacity='0.7'; this.style.background='var(--bg-color)';">
+    {{ h['mensagem'] }}<br>
+    <small style="color:var(--text-muted);">⌚ {{ h['data_criacao'] }}</small>
+</a>
+{% endfor %}
+{% endif %}

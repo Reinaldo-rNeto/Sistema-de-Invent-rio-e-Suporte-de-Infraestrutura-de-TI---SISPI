@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Relatório Oficial de Sistema</title>
+    <!-- Incluindo fonte Inter para um toque premium -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0f62fe;
+            --primary-dark: #0043ce;
+            --text-main: #161616;
+            --text-soft: #525252;
+            --border: #e0e0e0;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px;
+            font-size: 13px;
+            background: #fff;
+        }
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .brand {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            letter-spacing: -0.5px;
+        }
+        .brand span {
+            color: var(--text-main);
+        }
+        .meta-info {
+            text-align: right;
+            font-size: 12px;
+            color: var(--text-soft);
+        }
+        .meta-info strong {
+            color: var(--text-main);
+            font-size: 14px;
+        }
+        .section-title {
+            margin-top: 40px;
+            font-size: 16px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--primary);
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        .section-title::after {
+            content: "";
+            flex: 1;
+            margin-left: 15px;
+            height: 1px;
+            background: var(--border);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 0 0 1px var(--border);
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            background-color: #f4f7f6;
+            font-weight: 600;
+            font-size: 12px;
+            color: var(--text-soft);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        tr:last-child td { border-bottom: none; }
+        .status-pill {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            background: #defbe6;
+            color: #198038;
+        }
+        .status-pill.inativo { background: #f4f4f4; color: #525252; }
+        .status-pill.manutencao { background: #fff1f1; color: #a2191f; }
+        .footer {
+            margin-top: 50px;
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-soft);
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+        .btn-print {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 12px 24px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        /* Page styling for print */
+        @media print {
+            body { padding: 0; }
+            .btn-print { display: none; }
+            @page { size: A4; margin: 15mm; }
+            .avoid-break { page-break-inside: avoid; }
+            table { box-shadow: none; border: 1px solid #ccc; }
+            th, td { border: 1px solid #ddd; }
+        }
+    </style>
+</head>
+<body onload="window.print()">
+
+    <div class="report-header">
+        <div class="brand">Inventário<span>TI</span></div>
+        <div class="meta-info">
+            Documento de Transparência Operacional<br>
+            <strong>EMITIDO EM: {{ data_atual }}</strong><br>
+            Operador Logado: {{ session.get('usuario_nome', 'Sistema') }}
+        </div>
+    </div>
+
+    <div class="avoid-break">
+        <h2 class="section-title">Status da Frota de Hardware</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Patrimônio</th>
+                    <th>Setor</th>
+                    <th>Tecnologia</th>
+                    <th>Status</th>
+                    <th>Responsável</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in equipamentos %}
+                <tr>
+                    <td style="font-weight: 600; color: var(--primary-dark);">{{ e['patrimonio'] }}</td>
+                    <td>{{ e['setor_nome'] or '-' }}</td>
+                    <td>{{ e['tipo_nome'] or '-' }}</td>
+                    <td>
+                        <span class="status-pill {% if e['status'] == 'Inativo' %}inativo{% elif e['status'] == 'Manutenção' %}manutencao{% endif %}">
+                            {{ e['status'] }}
+                        </span>
+                    </td>
+                    <td>{{ e['responsavel'] }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" style="text-align:center; padding: 20px;">Nenhum ativo listado.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="avoid-break">
+        <h2 class="section-title">Manutenções e Suportes Concluídos</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Alvo / Equip.</th>
+                    <th>Histórico / Ocorrência</th>
+                    <th>Fechamento</th>
+                    <th>Tratativa</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in manutencoes %}
+                <tr>
+                    <td style="font-weight: bold; color: var(--text-soft);">#{{ "%04d" | format(m['id']) }}</td>
+                    <td><strong>{{ m['patrimonio'] or 'Demandas RH' }}</strong></td>
+                    <td style="line-height: 1.4;">{{ m['descricao'] }}</td>
+                    <td>{{ m['data_conclusao'] }}</td>
+                    <td style="font-size: 11px; line-height: 1.5;">
+                        <span style="color:var(--text-soft);">Aberto por:</span> {{ m['tecnico'] }}<br>
+                        <span style="color:var(--text-soft);">Solução de:</span> {{ m['tecnico_aprovador'] }}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" style="text-align:center; padding: 20px;">Sem manutenções concluídas no período.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="footer">
+        Este documento contém dados confidenciais do Centro de Serviço Compartilhado.<br>
+        A impressão deste relatório valida o estado sistêmico das operações até a referida data e hora de emissão.<br>
+        <button onclick="window.history.back()" class="btn-print">Voltar para a Dashboard</button>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,79 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="list-header">
+    <h1><i class="fas fa-ticket-alt"></i> Helpdesk / Solicitações de Manutenção</h1>
+    <a href="{{ url_for('manutencoes_novo') }}" class="btn btn-primary">+ Abrir Novo Ticket</a>
+</div>
+
+<div class="table-container">
+<table>
+    <thead>
+        <tr>
+            <th>Ticket & Datas</th>
+            <th>Equipamento</th>
+            <th>Descrição (Motivo)</th>
+            <th>Solicitado & Aprovado por</th>
+            <th>Status</th>
+            <th>Ações da TI</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for m in manutencoes %}
+        <tr>
+            <td style="white-space: nowrap; font-size: 0.85rem;">
+                <strong>Aberto:</strong> {{ m['data_intervencao'] }}<br>
+                {% if m['data_aprovacao'] %}
+                <span style="color:#00539a;"><strong>Andamento:</strong> {{ m['data_aprovacao'] }}</span><br>
+                {% endif %}
+                {% if m['data_conclusao'] %}
+                <span style="color:#198038;"><strong>Fechado:</strong> {{ m['data_conclusao'] }}</span>
+                {% endif %}
+            </td>
+                {% if m['patrimonio'] %}
+                <td><strong>{{ m['patrimonio'] }}</strong></td>
+                {% else %}
+                <td><span style="background:var(--primary-color); color:white; padding:4px 8px; border-radius:4px; font-size:0.8rem; font-weight:bold;"><i class="fas fa-users-cog"></i> Sistema / RH</span></td>
+                {% endif %}
+            <td style="max-width: 250px;">{{ m['descricao'] }}</td>
+            <td style="font-size: 0.85rem;">
+                {% if m['tecnico_genero'] == 'F' %}👩{% else %}👨{% endif %} <strong>De:</strong> {{ m['tecnico'] }}<br>
+                {% if m['tecnico_aprovador'] %}
+                {% if m['aprovador_genero'] == 'F' %}👩{% else %}👨{% endif %} <strong>Para:</strong> <span style="color:var(--primary-color);">{{ m['tecnico_aprovador'] }}</span>
+                {% else %}
+                <span style="color:#999;">🛠️ <strong>Para:</strong> (Fila)</span>
+                {% endif %}
+            </td>
+            <td>
+                <span class="status status-{{ m['status_ticket']|replace(' ', '') }}">
+                    {{ m['status_ticket'] }}
+                </span>
+            </td>
+            <td>
+                {% if session.get('usuario_perfil') in ['admin', 'técnico'] %}
+                    {% if m['status_ticket'] == 'Pendente' %}
+                    <form action="{{ url_for('manutencoes_aprovar', id=m['id']) }}" method="POST" style="display:inline;">
+                        <button type="submit" class="btn btn-success btn-form">✔ Aprovar</button>
+                    </form>
+                    <form action="{{ url_for('manutencoes_rejeitar', id=m['id']) }}" method="POST" style="display:inline;">
+                        <button type="submit" class="btn btn-danger btn-form">✖ Rejeitar</button>
+                    </form>
+                    {% elif m['status_ticket'] == 'Em Andamento' %}
+                    <form action="{{ url_for('manutencoes_concluir', id=m['id']) }}" method="POST" style="display:inline;">
+                        <button type="submit" class="btn btn-primary btn-form">✅ Finalizar Conserto</button>
+                    </form>
+                    {% else %}
+                    <span style="color:#999; font-size:0.8rem;">Resolvido</span>
+                    {% endif %}
+                {% else %}
+                    <span style="color:#999; font-size:0.8rem;">Fila TI</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" style="text-align: center;">Nenhum ticket aberto no momento.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

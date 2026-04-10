@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="list-header">
+    <h1><i class="fas fa-eye"></i> Auditoria de Sistema (Big Brother)</h1>
+    <span class="status status-Manutenção"><i class="fas fa-lock"></i> Acesso Restrito</span>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Data e Hora</th>
+                <th>Operador Original</th>
+                <th>Ação / Gatilho</th>
+                <th>Detalhes Técnicos</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for l in logs %}
+            <tr>
+                <td style="white-space: nowrap;">{{ l['data_hora'] }}</td>
+                <td><strong>{{ l['nome_usuario'] }}</strong><br><small>ID: {{ l['id_usuario'] }}</small></td>
+                <td>
+                    <span style="background:var(--danger-color); color:white; padding:4px 8px; border-radius:4px; font-size:0.8rem; font-weight:bold;">
+                        {{ l['acao'] }}
+                    </span>
+                </td>
+                <td>{{ l['detalhes'] }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" style="text-align: center;">Nenhum registro de deleção ou aprovação encontrado.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

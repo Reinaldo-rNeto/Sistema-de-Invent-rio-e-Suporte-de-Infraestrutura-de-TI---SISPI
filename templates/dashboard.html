@@ -1,0 +1,153 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="list-header" style="flex-wrap: wrap; gap: 15px;">
+    <h1><i class="fas fa-chart-line"></i> Dashboard Executiva (B.I.)</h1>
+    
+    <!-- Filtro Temporal Administrativo -->
+    <form method="GET" action="{{ url_for('dashboard') }}" style="display: flex; gap: 10px; align-items: center; background: var(--card-bg); padding: 10px 15px; border-radius: 8px; border: 1px solid var(--border-color); box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+        <div style="display: flex; align-items: center; gap: 5px;">
+            <i class="fas fa-calendar-alt" style="color: var(--text-muted);"></i>
+            <input type="date" name="data_inicio" value="{{ request.args.get('data_inicio', '') }}" style="padding: 5px; border-radius: 4px; border: 1px solid #ccc; background: var(--bg-color); color: var(--text-color);">
+        </div>
+        <span style="color: var(--text-muted); font-size: 0.9rem;">até</span>
+        <input type="date" name="data_fim" value="{{ request.args.get('data_fim', '') }}" style="padding: 5px; border-radius: 4px; border: 1px solid #ccc; background: var(--bg-color); color: var(--text-color);">
+        
+        <button type="submit" class="btn btn-primary" style="padding: 6px 12px; font-size: 0.85rem;"><i class="fas fa-filter"></i> Filtrar B.I.</button>
+        {% if request.args.get('data_inicio') %}
+        <a href="{{ url_for('dashboard') }}" class="btn" style="padding: 6px 12px; font-size: 0.85rem; background: #eaecf0; color: #333;"><i class="fas fa-times"></i> Limpar</a>
+        {% endif %}
+    </form>
+</div>
+
+<div class="cards-grid">
+    <div class="card">
+        <h3><i class="fas fa-laptop"></i> Total Equipamentos</h3>
+        <div class="value">{{ total_equipamentos }}</div>
+    </div>
+    <div class="card">
+        <h3><i class="fas fa-ticket-alt"></i> Tickets Cadastrados</h3>
+        <div class="value">{{ total_manutencoes }}</div>
+    </div>
+    <div class="card">
+        <h3><i class="fas fa-building"></i> Setores Ativos</h3>
+        <div class="value">{{ total_setores }}</div>
+    </div>
+</div>
+
+<!-- Área de Gráficos BI -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 40px;">
+    <!-- Gráfico 1 -->
+    <div class="card" style="padding: 20px;">
+        <h4 style="margin-bottom: 20px; color: var(--text-muted); text-align: center;"><i class="fas fa-chart-pie"></i> Proporção de Frota Física</h4>
+        <div style="position: relative; height: 250px; width: 100%;">
+            <canvas id="chartEquipamentos"></canvas>
+        </div>
+    </div>
+    <!-- Gráfico 2 -->
+    <div class="card" style="padding: 20px;">
+        <h4 style="margin-bottom: 20px; color: var(--text-muted); text-align: center;"><i class="fas fa-chart-bar"></i> Volume de Chamados Técnicos</h4>
+        <div style="position: relative; height: 250px; width: 100%;">
+            <canvas id="chartTickets"></canvas>
+        </div>
+    </div>
+</div>
+
+<h2><i class="fas fa-history"></i> Atividades Recentes (Helpdesk)</h2>
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Equipamento</th>
+                <th>Descrição</th>
+                <th>Solicitante original</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in ultimas_manutencoes %}
+            <tr>
+                <td>{{ m['data_intervencao'] }}</td>
+                <td><strong>{{ m['patrimonio'] }}</strong></td>
+                <td>{{ m['descricao'] }}</td>
+                <td>{% if m['tecnico_genero'] == 'F' %}👩{% else %}👨{% endif %} {{ m['tecnico'] }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4">Nenhuma manutenção recente.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Chart.js Injection -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Paleta de Cores Dinâmica
+    const palette = {
+        'Ativo': '#24a148',
+        'Em Manutenção': '#da1e28',
+        'Inativo': '#525252',
+        'Pendente Aprovação': '#fa8c16',
+        
+        'Concluído': '#24a148', // Verde
+        'Em Andamento': '#0043ce', // Azul
+        'Pendente': '#f1c21b', // Amarelo
+        'Rejeitado': '#da1e28' // Vermelho
+    };
+
+    // 1. Gráfico Equipamentos (Donut)
+    const ctxEq = document.getElementById('chartEquipamentos').getContext('2d');
+    const eqLabels = {{ chart_eq_labels|safe }};
+    const eqData = {{ chart_eq_data|safe }};
+    const eqColors = eqLabels.map(lbl => palette[lbl] || '#888');
+    
+    new Chart(ctxEq, {
+        type: 'doughnut',
+        data: {
+            labels: eqLabels,
+            datasets: [{
+                data: eqData,
+                backgroundColor: eqColors,
+                borderWidth: 2,
+                borderColor: getComputedStyle(document.body).getPropertyValue('--card-bg')
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'right', labels: { color: getComputedStyle(document.body).getPropertyValue('--text-color') } } },
+            cutout: '65%'
+        }
+    });
+
+    // 2. Gráfico Tickets (Barra)
+    const ctxTk = document.getElementById('chartTickets').getContext('2d');
+    const tkLabels = {{ chart_tk_labels|safe }};
+    const tkData = {{ chart_tk_data|safe }};
+    const tkColors = tkLabels.map(lbl => palette[lbl] || '#0f62fe');
+    
+    new Chart(ctxTk, {
+        type: 'bar',
+        data: {
+            labels: tkLabels,
+            datasets: [{
+                label: 'Quantidade',
+                data: tkData,
+                backgroundColor: tkColors,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, ticks: { color: '#888', stepSize: 1 }, grid: { color: 'rgba(0,0,0,0.05)' } },
+                x: { ticks: { color: '#888' }, grid: { display: false } }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

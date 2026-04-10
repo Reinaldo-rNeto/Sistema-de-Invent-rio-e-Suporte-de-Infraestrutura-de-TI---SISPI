@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperação de Acesso</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; padding: 0; font-family: 'Inter', sans-serif; background: #0f131a; color: white; display: flex; align-items: center; justify-content: center; height: 100vh; overflow: hidden; }
+        .login-wrapper { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1); padding: 50px 40px; border-radius: 20px; text-align: center; max-width: 400px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,0.5); position: relative; z-index: 10; backdrop-filter: blur(20px); }
+        .input-glass { width: 100%; padding: 14px; margin-bottom: 25px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.05); color: white; margin-top: 5px; box-sizing: border-box; }
+        .btn-super { width: 100%; padding: 14px; border: none; border-radius: 8px; background: linear-gradient(135deg, #0f62fe 0%, #8a3ffc 100%); color: white; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .btn-super:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(15, 98, 254, 0.5); }
+        .alert-glass { background: rgba(218, 30, 40, 0.15); border: 1px solid rgba(218, 30, 40, 0.4); color: #ff8389; padding: 12px; border-radius: 8px; font-size: 0.9rem; margin-bottom:20px; }
+        .alert-success { background: rgba(36, 161, 72, 0.15); border: 1px solid rgba(36, 161, 72, 0.4); color: #81cf95; padding: 12px; border-radius: 8px; font-size: 0.9rem; margin-bottom:20px; }
+        .brand-icon { font-size: 2.5rem; color: #ff8389; margin-bottom: 15px; }
+        a { color: #6edaff; text-decoration: none; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="brand-icon">🆘</div>
+        <h2 style="margin-bottom: 5px;">Recuperar Acesso</h2>
+        <p style="color:#aaa; font-size:0.9rem; margin-bottom: 25px;">Informe sua credencial e a Diretoria será notificada para resetar sua senha.</p>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="{% if category == 'success' %}alert-success{% else %}alert-glass{% endif %}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('esqueci_senha') }}" method="POST">
+            <div style="text-align: left;">
+                <label style="font-size:0.85rem; color:#ccc;">E-mail Corporativo</label>
+                <input type="email" name="email" class="input-glass" required placeholder="Seu email cadastrado...">
+            </div>
+            <button type="submit" class="btn-super" style="margin-bottom: 20px;">Emitir Alerta de SOS</button>
+            <a href="{{ url_for('login') }}">← Voltar ao Login Seguro</a>
+        </form>
+    </div>
+</body>
+</html>
